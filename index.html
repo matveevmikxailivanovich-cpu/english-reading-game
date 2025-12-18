@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Изучай правила чтения</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Comic Sans MS', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .game {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 32px;
+        }
+        .mode-select {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            font-size: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat {
+            background: #f0f0f0;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .question {
+            text-align: center;
+            margin: 25px 0;
+        }
+        .word-display {
+            font-size: 60px;
+            margin: 20px 0;
+            color: #667eea;
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+        .translation {
+            font-size: 24px;
+            color: #28a745;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .highlight {
+            color: #dc3545;
+            text-decoration: underline;
+            background: #fff3cd;
+            padding: 0 5px;
+            border-radius: 5px;
+        }
+        .sound-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+        }
+        .sound-btn:hover {
+            transform: scale(1.1);
+            background: #764ba2;
+        }
+        .hint {
+            font-size: 16px;
+            color: #666;
+            margin: 10px 0;
+            padding: 10px;
+            background: #fffbea;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .answer-btn {
+            font-size: 24px;
+            padding: 20px;
+            border: 3px solid #667eea;
+            border-radius: 15px;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .answer-btn:hover {
+            transform: scale(1.05);
+            background: #667eea;
+            color: white;
+        }
+        .correct {
+            animation: correct 0.5s;
+            background: #28a745 !important;
+            color: white !important;
+            border-color: #28a745 !important;
+        }
+        .wrong {
+            animation: wrong 0.5s;
+            background: #dc3545 !important;
+            color: white !important;
+            border-color: #dc3545 !important;
+        }
+        @keyframes correct {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        @keyframes wrong {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .rules {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .rules h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .rule-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .rule-letter {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .rule-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+        .example {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .combination {
+            background: #e7f3ff;
+        }
+        .frequency {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .freq-high { background: #28a745; color: white; }
+        .freq-medium { background: #ffc107; color: black; }
+        .freq-low { background: #6c757d; color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="game">
+            <h1>🎯 Правила чтения английского</h1>
+            
+            <div class="mode-select">
+                <button class="mode-btn active" onclick="setMode('basic')">Базовые</button>
+                <button class="mode-btn" onclick="setMode('intermediate')">Средние</button>
+                <button class="mode-btn" onclick="setMode('advanced')">Продвинутые</button>
+                <button class="mode-btn" onclick="setMode('all')">Всё вместе</button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat">Очки: <span id="score">0</span></div>
+                <div class="stat">❤️ <span id="lives">3</span></div>
+                <div class="stat">Уровень: <span id="level">1</span></div>
+            </div>
+            
+            <div class="question">
+                <div id="questionText" style="font-size: 20px; margin-bottom: 15px;">Как читается выделенная часть?</div>
+                <div class="word-display" id="wordDisplay"></div>
+                <div class="translation" id="translation"></div>
+                <button class="sound-btn" onclick="playSound()">🔊</button>
+                <div class="hint" id="hint"></div>
+            </div>
+            
+            <div class="buttons" id="buttons"></div>
+        </div>
+        
+        <div class="rules">
+            <h2>📚 Правила чтения по частоте употребления</h2>
+            <div id="rulesContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // БАЗОВЫЕ правила (очень частые слова)
+        const basicWords = [
+            // THE, THIS, THAT - самые частые
+            { word: 'the', letter: 'th', sound: 'ð', rule: 'th звонкий', freq: 'high', trans: 'этот, эта, это' },
+            { word: 'this', letter: 'th', sound: 'ð', rule: 'th звонкий', freq: 'high', trans: 'этот, это' },
+            { word: 'that', letter: 'th', sound: 'ð', rule: 'th звонкий', freq: 'high', trans: 'тот, то' },
+            
+            // Закрытый слог - очень частые короткие слова
+            { word: 'cat', letter: 'a', sound: 'э', rule: 'A закрытый', freq: 'high', trans: 'кот, кошка' },
+            { word: 'dog', letter: 'o', sound: 'о', rule: 'O закрытый', freq: 'high', trans: 'собака' },
+            { word: 'big', letter: 'i', sound: 'и', rule: 'I закрытый', freq: 'high', trans: 'большой' },
+            { word: 'red', letter: 'e', sound: 'э', rule: 'E закрытый', freq: 'high', trans: 'красный' },
+            { word: 'cup', letter: 'u', sound: 'а', rule: 'U закрытый', freq: 'high', trans: 'чашка' },
+            { word: 'pen', letter: 'e', sound: 'э', rule: 'E закрытый', freq: 'high', trans: 'ручка' },
+            { word: 'sit', letter: 'i', sound: 'и', rule: 'I закрытый', freq: 'high', trans: 'сидеть' },
+            { word: 'hot', letter: 'o', sound: 'о', rule: 'O закрытый', freq: 'high', trans: 'горячий' },
+            { word: 'bag', letter: 'a', sound: 'э', rule: 'A закрытый', freq: 'high', trans: 'сумка' },
+            { word: 'bed', letter: 'e', sound: 'э', rule: 'E закрытый', freq: 'high', trans: 'кровать' },
+            { word: 'sun', letter: 'u', sound: 'а', rule: 'U закрытый', freq: 'high', trans: 'солнце' },
+            
+            // Открытый слог - базовые слова
+            { word: 'name', letter: 'a', sound: 'эй', rule: 'A открытый', freq: 'high', trans: 'имя' },
+            { word: 'like', letter: 'i', sound: 'ай', rule: 'I открытый', freq: 'high', trans: 'нравиться' },
+            { word: 'home', letter: 'o', sound: 'оу', rule: 'O открытый', freq: 'high', trans: 'дом' },
+            { word: 'he', letter: 'e', sound: 'и:', rule: 'E открытый', freq: 'high', trans: 'он' },
+            { word: 'we', letter: 'e', sound: 'и:', rule: 'E открытый', freq: 'high', trans: 'мы' },
+            { word: 'me', letter: 'e', sound: 'и:', rule: 'E открытый', freq: 'high', trans: 'мне, меня' },
+            { word: 'take', letter: 'a', sound: 'эй', rule: 'A открытый', freq: 'high', trans: 'брать' },
+            { word: 'time', letter: 'i', sound: 'ай', rule: 'I открытый', freq: 'high', trans: 'время' },
+            
+            // Простые сочетания
+            { word: 'book', letter: 'oo', sound: 'у', rule: 'OO короткий', freq: 'high', trans: 'книга' },
+            { word: 'good', letter: 'oo', sound: 'у', rule: 'OO короткий', freq: 'high', trans: 'хороший' },
+            { word: 'see', letter: 'ee', sound: 'и:', rule: 'EE', freq: 'high', trans: 'видеть' },
+            { word: 'tree', letter: 'ee', sound: 'и:', rule: 'EE', freq: 'high', trans: 'дерево' },
+            { word: 'look', letter: 'oo', sound: 'у', rule: 'OO короткий', freq: 'high', trans: 'смотреть' },
+            
+            // SH, CH - очень частые
+            { word: 'she', letter: 'sh', sound: 'ш', rule: 'SH', freq: 'high', trans: 'она' },
+            { word: 'shop', letter: 'sh', sound: 'ш', rule: 'SH', freq: 'high', trans: 'магазин' },
+            { word: 'much', letter: 'ch', sound: 'ч', rule: 'CH', freq: 'high', trans: 'много' },
+            { word: 'fish', letter: 'sh', sound: 'ш', rule: 'SH', freq: 'high', trans: 'рыба' },
+            
+            // CK - очень частое
+            { word: 'black', letter: 'ck', sound: 'к', rule: 'CK', freq: 'high', trans: 'чёрный' },
+            { word: 'back', letter: 'ck', sound: 'к', rule: 'CK', freq: 'high', trans: 'назад, спина' },
+            
+            // AND, CAN, GO - сверхчастые
+            { word: 'and', letter: 'a', sound: 'э', rule: 'A закрытый', freq: 'high', trans: 'и' },
+            { word: 'can', letter: 'a', sound: 'э', rule: 'A закрытый', freq: 'high', trans: 'мочь, уметь' },
+            { word: 'go', letter: 'o', sound: 'оу', rule: 'O открытый', freq: 'high', trans: 'идти' },
+            { word: 'no', letter: 'o', sound: 'оу', rule: 'O открытый', freq: 'high', trans: 'нет' },
+            { word: 'so', letter: 'o', sound: 'оу', rule: 'O открытый', freq: 'high', trans: 'так, поэтому' }
+        ];
+
+        // СРЕДНИЕ правила (частые слова)
+        const intermediateWords = [
+            // TH глухой - частые слова
+            { word: 'think', letter: 'th', sound: 'θ', rule: 'th глухой', freq: 'medium', trans: 'думать' },
+            { word: 'thank', letter: 'th', sound: 'θ', rule: 'th глухой', freq: 'medium', trans: 'благодарить' },
+            { word: 'three', letter: 'th', sound: 'θ', rule: 'th глухой', freq: 'medium', trans: 'три' },
+            { word: 'thing', letter: 'th', sound: 'θ', rule: 'th глухой', freq: 'medium', trans: 'вещь' },
+            
+            // A перед R - очень частое
+            { word: 'car', letter: 'ar', sound: 'а:', rule: 'AR', freq: 'medium', trans: 'машина' },
+            { word: 'are', letter: 'ar', sound: 'а:', rule: 'AR', freq: 'medium', trans: 'есть, быть' },
+            { word: 'far', letter: 'ar', sound: 'а:', rule: 'AR', freq: 'medium', trans: 'далёкий' },
+            { word: 'park', letter: 'ar', sound: 'а:', rule: 'AR', freq: 'medium', trans: 'парк' },
+            { word: 'dark', letter: 'ar', sound: 'а:', rule: 'AR', freq: 'medium', trans: 'тёмный' },
+            
+            // O перед R - частое
+            { word: 'for', letter: 'or', sound: 'о:', rule: 'OR', freq: 'medium', trans: 'для' },
+            { word: 'or', letter: 'or', sound: 'о:', rule: 'OR', freq: 'medium', trans: 'или' },
+            { word: 'sport', letter: 'or', sound: 'о:', rule: 'OR', freq: 'medium', trans: 'спорт' },
+            { word: 'more', letter: 'or', sound: 'о:', rule: 'OR', freq: 'medium', trans: 'больше' },
+            
+            // ER, IR, UR - частые слова
+            { word: 'her', letter: 'er', sound: 'ё:', rule: 'ER', freq: 'medium', trans: 'её, ей' },
+            { word: 'turn', letter: 'ur', sound: 'ё:', rule: 'UR', freq: 'medium', trans: 'поворачивать' },
+            { word: 'girl', letter: 'ir', sound: 'ё:', rule: 'IR', freq: 'medium', trans: 'девочка' },
+            { word: 'first', letter: 'ir', sound: 'ё:', rule: 'IR', freq: 'medium', trans: 'первый' },
+            { word: 'bird', letter: 'ir', sound: 'ё:', rule: 'IR', freq: 'medium', trans: 'птица' },
+            
+            // OO долгий - частые слова
+            { word: 'food', letter: 'oo', sound: 'у:', rule: 'OO долгий', freq: 'medium', trans: 'еда' },
+            { word: 'school', letter: 'oo', sound: 'у:', rule: 'OO долгий', freq: 'medium', trans: 'школа' },
+            { word: 'room', letter: 'oo', sound: 'у:', rule: 'OO долгий', freq: 'medium', trans: 'комната' },
+            { word: 'moon', letter: 'oo', sound: 'у:', rule: 'OO долгий', freq: 'medium', trans: 'луна' },
+            
+            // EA - частые слова
+            { word: 'read', letter: 'ea', sound: 'и:', rule: 'EA долгий', freq: 'medium', trans: 'читать' },
+            { word: 'tea', letter: 'ea', sound: 'и:', rule: 'EA долгий', freq: 'medium', trans: 'чай' },
+            { word: 'eat', letter: 'ea', sound: 'и:', rule: 'EA долгий', freq: 'medium', trans: 'есть, кушать' },
+            { word: 'head', letter: 'ea', sound: 'э', rule: 'EA короткий', freq: 'medium', trans: 'голова' },
+            { word: 'bread', letter: 'ea', sound: 'э', rule: 'EA короткий', freq: 'medium', trans: 'хлеб' },
+            
+            // AI, AY - частые
+            { word: 'day', letter: 'ay', sound: 'эй', rule: 'AY', freq: 'medium', trans: 'день' },
+            { word: 'say', letter: 'ay', sound: 'эй', rule: 'AY', freq: 'medium', trans: 'говорить' },
+            { word: 'rain', letter: 'ai', sound: 'эй', rule: 'AI', freq: 'medium', trans: 'дождь' },
+            { word: 'play', letter: 'ay', sound: 'эй', rule: 'AY', freq: 'medium', trans: 'играть' },
+            
+            // OW - частые слова
+            { word: 'now', letter: 'ow', sound: 'ау', rule: 'OW как ау', freq: 'medium', trans: 'сейчас' },
+            { word: 'how', letter: 'ow', sound: 'ау', rule: 'OW как ау', freq: 'medium', trans: 'как' },
+            { word: 'snow', letter: 'ow', sound: 'оу', rule: 'OW как оу', freq: 'medium', trans: 'снег' },
+            { word: 'know', letter: 'ow', sound: 'оу', rule: 'OW как оу', freq: 'medium', trans: 'знать' },
+            { word: 'show', letter: 'ow', sound: 'оу', rule: 'OW как оу', freq: 'medium', trans: 'показывать' },
+            
+            // NG - очень частое
+            { word: 'sing', letter: 'ng', sound: 'ŋ', rule: 'NG', freq: 'medium', trans: 'петь' },
+            { word: 'long', letter: 'ng', sound: 'ŋ', rule: 'NG', freq: 'medium', trans: 'длинный' },
+            { word: 'thing', letter: 'ng', sound: 'ŋ', rule: 'NG', freq: 'medium', trans: 'вещь' },
+            { word: 'song', letter: 'ng', sound: 'ŋ', rule: 'NG', freq: 'medium', trans: 'песня' },
+            
+            // WH - частые вопросы
+            { word: 'what', letter: 'wh', sound: 'уэ', rule: 'WH', freq: 'medium', trans: 'что, какой' },
+            { word: 'when', letter: 'wh', sound: 'уэ', rule: 'WH', freq: 'medium', trans: 'когда' },
+            { word: 'who', letter: 'wh', sound: 'х', rule: 'WH перед o', freq: 'medium', trans: 'кто' },
+            { word: 'where', letter: 'wh', sound: 'уэ', rule: 'WH', freq: 'medium', trans: 'где' },
+            
+            // Y в конце - частые слова
+            { word: 'my', letter: 'y', sound: 'ай', rule: 'Y конец ударный', freq: 'medium', trans: 'мой' },
+            { word: 'happy', letter: 'y', sound: 'и', rule: 'Y конец безударный', freq: 'medium', trans: 'счастливый' },
+            { word: 'very', letter: 'y', sound: 'и', rule: 'Y конец безударный', freq: 'medium', trans: 'очень' },
+            
+            // C, G - частые
+            { word: 'city', letter: 'c', sound: 'с', rule: 'C перед i', freq: 'medium', trans: 'город' },
+            { word: 'page', letter: 'g', sound: 'дж', rule: 'G перед e', freq: 'medium', trans: 'страница' },
+            { word: 'nice', letter: 'c', sound: 'с', rule: 'C перед e', freq: 'medium', trans: 'хороший, милый' }
+        ];
+
+        // ПРОДВИНУТЫЕ правила (менее частые)
+        const advancedWords = [
+            // OU - менее частые
+            { word: 'house', letter: 'ou', sound: 'ау', rule: 'OU дифтонг', freq: 'low', trans: 'дом' },
+            { word: 'about', letter: 'ou', sound: 'ау', rule: 'OU дифтонг', freq: 'low', trans: 'о, около' },
+            { word: 'could', letter: 'ou', sound: 'у', rule: 'OU особый', freq: 'low', trans: 'мог бы' },
+            { word: 'would', letter: 'ou', sound: 'у', rule: 'OU особый', freq: 'low', trans: 'бы' },
+            
+            // OI, OY - редкие
+            { word: 'boy', letter: 'oy', sound: 'ой', rule: 'OY', freq: 'low', trans: 'мальчик' },
+            { word: 'coin', letter: 'oi', sound: 'ой', rule: 'OI', freq: 'low', trans: 'монета' },
+            { word: 'toy', letter: 'oy', sound: 'ой', rule: 'OY', freq: 'low', trans: 'игрушка' },
+            
+            // PH - греческие слова
+            { word: 'phone', letter: 'ph', sound: 'ф', rule: 'PH', freq: 'low', trans: 'телефон' },
+            { word: 'photo', letter: 'ph', sound: 'ф', rule: 'PH', freq: 'low', trans: 'фотография' },
+            
+            // A перед W, LL
+            { word: 'water', letter: 'a', sound: 'о:', rule: 'A перед w', freq: 'low', trans: 'вода' },
+            { word: 'ball', letter: 'a', sound: 'о:', rule: 'A перед ll', freq: 'low', trans: 'мяч' },
+            { word: 'walk', letter: 'a', sound: 'о:', rule: 'A перед lk', freq: 'low', trans: 'гулять' },
+            { word: 'wall', letter: 'a', sound: 'о:', rule: 'A перед ll', freq: 'low', trans: 'стена' },
+            
+            // U особые
+            { word: 'cute', letter: 'u', sound: 'ю:', rule: 'U открытый', freq: 'low', trans: 'милый' },
+            { word: 'blue', letter: 'u', sound: 'у:', rule: 'U после l', freq: 'low', trans: 'синий' },
+            { word: 'full', letter: 'u', sound: 'у', rule: 'U перед ll', freq: 'low', trans: 'полный' },
+            { word: 'use', letter: 'u', sound: 'ю:', rule: 'U открытый', freq: 'low', trans: 'использовать' },
+            
+            // I перед ND
+            { word: 'find', letter: 'i', sound: 'ай', rule: 'I перед nd', freq: 'low', trans: 'находить' },
+            { word: 'kind', letter: 'i', sound: 'ай', rule: 'I перед nd', freq: 'low', trans: 'добрый, вид' },
+            { word: 'child', letter: 'i', sound: 'ай', rule: 'I перед ld', freq: 'low', trans: 'ребёнок' },
+            
+            // CH греческий
+            { word: 'school', letter: 'ch', sound: 'к', rule: 'CH греческий', freq: 'low', trans: 'школа' },
+            
+            // Непроизносимые буквы
+            { word: 'know', letter: 'kn', sound: 'н', rule: 'K не читается', freq: 'low', trans: 'знать' },
+            { word: 'write', letter: 'wr', sound: 'р', rule: 'W не читается', freq: 'low', trans: 'писать' },
+            { word: 'night', letter: 'gh', sound: '-', rule: 'GH не читается', freq: 'low', trans: 'ночь' },
+            { word: 'knife', letter: 'kn', sound: 'н', rule: 'K не читается', freq: 'low', trans: 'нож' },
+            { word: 'light', letter: 'gh', sound: '-', rule: 'GH не читается', freq: 'low', trans: 'свет' },
+            
+            // Y в начале
+            { word: 'yes', letter: 'y', sound: 'й', rule: 'Y в начале', freq: 'low', trans: 'да' },
+            { word: 'yellow', letter: 'y', sound: 'й', rule: 'Y в начале', freq: 'low', trans: 'жёлтый' },
+            { word: 'you', letter: 'y', sound: 'й', rule: 'Y в начале', freq: 'low', trans: 'ты, вы' },
+            
+            // S между гласными
+            { word: 'rose', letter: 's', sound: 'з', rule: 'S между гласными', freq: 'low', trans: 'роза' },
+            { word: 'nose', letter: 's', sound: 'з', rule: 'S между гласными', freq: 'low', trans: 'нос' }
+        ];
+
+        const rulesFrequency = {
+            high: [
+                { name: 'TH звонкий (the, this, that)', combo: 'th', sound: 'ð', examples: ['the', 'this', 'that', 'they', 'there'] },
+                { name: 'A закрытый слог', letter: 'a', sound: 'э', examples: ['cat', 'and', 'can', 'man', 'bag'] },
+                { name: 'E закрытый слог', letter: 'e', sound: 'э', examples: ['red', 'pen', 'bed', 'get', 'ten'] },
+                { name: 'I закрытый слог', letter: 'i', sound: 'и', examples: ['big', 'sit', 'it', 'in', 'is'] },
+                { name: 'O закрытый слог', letter: 'o', sound: 'о', examples: ['dog', 'hot', 'not', 'on', 'got'] },
+                { name: 'U закрытый слог', letter: 'u', sound: 'а', examples: ['cup', 'but', 'up', 'run', 'sun'] },
+                { name: 'A открытый слог', letter: 'a', sound: 'эй', examples: ['name', 'take', 'make', 'late', 'cake'] },
+                { name: 'E открытый слог (he, we, me)', letter: 'e', sound: 'и:', examples: ['he', 'we', 'me', 'be', 'she'] },
+                { name: 'I открытый слог', letter: 'i', sound: 'ай', examples: ['like', 'time', 'five', 'nine', 'bike'] },
+                { name: 'O открытый слог', letter: 'o', sound: 'оу', examples: ['home', 'go', 'no', 'so', 'old'] },
+                { name: 'SH', combo: 'sh', sound: 'ш', examples: ['she', 'shop', 'fish', 'wash', 'show'] },
+                { name: 'CH', combo: 'ch', sound: 'ч', examples: ['much', 'which', 'chair', 'teach', 'lunch'] },
+                { name: 'CK', combo: 'ck', sound: 'к', examples: ['black', 'back', 'look', 'clock', 'pick'] },
+                { name: 'OO короткий', combo: 'oo', sound: 'у', examples: ['book', 'good', 'look', 'took', 'cook'] },
+                { name: 'EE', combo: 'ee', sound: 'и:', examples: ['see', 'tree', 'need', 'week', 'green'] }
+            ],
+            medium: [
+                { name: 'TH глухой', combo: 'th', sound: 'θ', examples: ['think', 'thank', 'three', 'thing', 'math'] },
+                { name: 'AR', combo: 'ar', sound: 'а:', examples: ['car', 'are', 'far', 'park', 'dark'] },
+                { name: 'OR', combo: 'or', sound: 'о:', examples: ['for', 'or', 'sport', 'horse', 'more'] },
+                { name: 'ER', combo: 'er', sound: 'ё:', examples: ['her', 'term', 'person', 'never', 'after'] },
+                { name: 'IR', combo: 'ir', sound: 'ё:', examples: ['girl', 'first', 'bird', 'shirt', 'dirty'] },
+                { name: 'UR', combo: 'ur', sound: 'ё:', examples: ['turn', 'burn', 'nurse', 'hurt', 'church'] },
+                { name: 'OO долгий', combo: 'oo', sound: 'у:', examples: ['food', 'school', 'room', 'moon', 'too'] },
+                { name: 'EA долгий', combo: 'ea', sound: 'и:', examples: ['read', 'tea', 'eat', 'sea', 'meat'] },
+                { name: 'EA короткий', combo: 'ea', sound: 'э', examples: ['head', 'bread', 'ready', 'dead', 'heavy'] },
+                { name: 'AI', combo: 'ai', sound: 'эй', examples: ['rain', 'main', 'train', 'wait', 'pain'] },
+                { name: 'AY', combo: 'ay', sound: 'эй', examples: ['day', 'say', 'way', 'play', 'may'] },
+                { name: 'OW как ау', combo: 'ow', sound: 'ау', examples: ['now', 'how', 'cow', 'brown', 'down'] },
+                { name: 'OW как оу', combo: 'ow', sound: 'оу', examples: ['snow', 'know', 'show', 'low', 'yellow'] },
+                { name: 'NG', combo: 'ng', sound: 'ŋ', examples: ['sing', 'long', 'thing', 'song', 'ring'] },
+                { name: 'WH', combo: 'wh', sound: 'уэ', examples: ['what', 'when', 'where', 'white', 'why'] },
+                { name: 'WH перед O', combo: 'wh', sound: 'х', examples: ['who', 'whose', 'whole'] },
+                { name: 'Y конец ударный', letter: 'y', sound: 'ай', examples: ['my', 'by', 'fly', 'sky', 'try'] },
+                { name: 'Y конец безударный', letter: 'y', sound: 'и', examples: ['happy', 'baby', 'lucky', 'very', 'funny'] },
+                { name: 'C перед E,I,Y', letter: 'c', sound: 'с', examples: ['city', 'cent', 'ice', 'face', 'nice'] },
+                { name: 'G перед E,I,Y', letter: 'g', sound: 'дж', examples: ['page', 'age', 'giant', 'gym', 'orange'] }
+            ],
+            low: [
+                { name: 'OU дифтонг', combo: 'ou', sound: 'ау', examples: ['house', 'about', 'out', 'mouse', 'round'] },
+                { name: 'OU особый', combo: 'ou', sound: 'у', examples: ['could', 'would', 'should'] },
+                { name: 'OI', combo: 'oi', sound: 'ой', examples: ['coin', 'oil', 'point', 'voice', 'join'] },
+                { name: 'OY', combo: 'oy', sound: 'ой', examples: ['boy', 'toy', 'enjoy', 'joy'] },
+                { name: 'PH', combo: 'ph', sound: 'ф', examples: ['phone', 'photo', 'elephant', 'alphabet'] },
+                { name: 'A перед W', letter: 'a', sound: 'о:', examples: ['water', 'watch', 'want', 'wash', 'was'] },
+                { name: 'A перед LL', letter: 'a', sound: 'о:', examples: ['ball', 'tall', 'call', 'fall', 'wall'] },
+                { name: 'U открытый', letter: 'u', sound: 'ю:', examples: ['cute', 'use', 'tube', 'huge', 'music'] },
+                { name: 'U после L,R,J', letter: 'u', sound: 'у:', examples: ['blue', 'true', 'June', 'rule', 'fruit'] },
+                { name: 'I перед ND', letter: 'i', sound: 'ай', examples: ['find', 'kind', 'mind', 'behind', 'child'] },
+                { name: 'CH греческий', combo: 'ch', sound: 'к', examples: ['school', 'chemistry', 'character', 'chaos'] },
+                { name: 'KN (K не читается)', combo: 'kn', sound: 'н', examples: ['know', 'knee', 'knife', 'knight', 'knock'] },
+                { name: 'WR (W не читается)', combo: 'wr', sound: 'р', examples: ['write', 'wrong', 'wrap', 'wrist'] },
+                { name: 'GH не читается', combo: 'gh', sound: '-', examples: ['night', 'light', 'high', 'right', 'fight'] },
+                { name: 'Y в начале', letter: 'y', sound: 'й', examples: ['yes', 'yellow', 'you', 'year', 'young'] },
+                { name: 'S между гласными', letter: 's', sound: 'з', examples: ['rose', 'nose', 'please', 'music', 'easy'] }
+            ]
+        };
+
+        let mode = 'basic';
+        let score = 0;
+        let lives = 3;
+        let level = 1;
+        let currentQuestion;
+
+        function displayRules() {
+            let html = '';
+            
+            html += '<h3 style="color: #28a745; margin: 20px 0 10px 0;">🌟 БАЗОВЫЕ правила (самые частые)</h3>';
+            rulesFrequency.high.forEach(rule => {
+                html += `<div class="rule-section">
+                    <div class="rule-letter">${rule.name} <span class="frequency freq-high">ОЧЕНЬ ЧАСТОЕ</span></div>
+                    <div class="rule-item">
+                        <strong>Звук:</strong> [${rule.sound}]<br>
+                        <span class="example">Примеры: ${rule.examples.join(', ')}</span>
+                    </div>
+                </div>`;
+            });
+            
+            html += '<h3 style="color: #ffc107; margin: 20px 0 10px 0;">📖 СРЕДНИЕ правила (частые)</h3>';
+            rulesFrequency.medium.forEach(rule => {
+                html += `<div class="rule-section">
+                    <div class="rule-letter">${rule.name} <span class="frequency freq-medium">ЧАСТОЕ</span></div>
+                    <div class="rule-item">
+                        <strong>Звук:</strong> [${rule.sound}]<br>
+                        <span class="example">Примеры: ${rule.examples.join(', ')}</span>
+                    </div>
+                </div>`;
+            });
+            
+            html += '<h3 style="color: #6c757d; margin: 20px 0 10px 0;">🎓 ПРОДВИНУТЫЕ правила (редкие)</h3>';
+            rulesFrequency.low.forEach(rule => {
+                html += `<div class="rule-section combination">
+                    <div class="rule-letter">${rule.name} <span class="frequency freq-low">РЕДКОЕ</span></div>
+                    <div class="rule-item">
+                        <strong>Звук:</strong> [${rule.sound}]<br>
+                        <span class="example">Примеры: ${rule.examples.join(', ')}</span>
+                    </div>
+                </div>`;
+            });
+            
+            document.getElementById('rulesContent').innerHTML = html;
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            newRound();
+        }
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.7;
+            speechSynthesis.cancel();
+            speechSynthesis.speak(utterance);
+        }
+
+        function playSound() {
+            speak(currentQuestion.word);
+        }
+
+        function getWordsForMode() {
+            if (mode === 'basic') return basicWords;
+            if (mode === 'intermediate') return intermediateWords;
+            if (mode === 'advanced') return advancedWords;
+            return [...basicWords, ...intermediateWords, ...advancedWords];
+        }
+
+        function newRound() {
+            const words = getWordsForMode();
+            currentQuestion = words[Math.floor(Math.random() * words.length)];
+            
+            const letterIndex = currentQuestion.word.toLowerCase().indexOf(currentQuestion.letter.toLowerCase());
+            let displayWord = currentQuestion.word.split('');
+            
+            if (currentQuestion.letter.length === 2) {
+                displayWord[letterIndex] = `<span class="highlight">${displayWord[letterIndex]}`;
+                displayWord[letterIndex + 1] = `${displayWord[letterIndex + 1]}</span>`;
+            } else {
+                displayWord[letterIndex] = `<span class="highlight">${displayWord[letterIndex]}</span>`;
+            }
+            
+            document.getElementById('wordDisplay').innerHTML = displayWord.join('');
+            document.getElementById('translation').textContent = `📖 ${currentQuestion.trans}`;
+            
+            const freqLabel = currentQuestion.freq === 'high' ? '🌟 Очень частое' : 
+                             currentQuestion.freq === 'medium' ? '📖 Частое' : '🎓 Редкое';
+            document.getElementById('hint').textContent = `${freqLabel} | Правило: ${currentQuestion.rule}`;
+            
+            // Создаем варианты ответов
+            let options = [currentQuestion.sound];
+            const allWords = getWordsForMode();
+            const allSounds = [...new Set(allWords.map(w => w.sound))];
+            
+            while (options.length < 4) {
+                const rand = allSounds[Math.floor(Math.random() * allSounds.length)];
+                if (!options.includes(rand)) {
+                    options.push(rand);
+                }
+            }
+            options.sort(() => Math.random() - 0.5);
+            
+            document.getElementById('buttons').innerHTML = options.map(s => 
+                `<button class="answer-btn" onclick="check('${s}')">[${s}]</button>`
+            ).join('');
+            
+            setTimeout(() => speak(currentQuestion.word), 300);
+        }
+
+        function check(answer) {
+            const btns = document.querySelectorAll('.answer-btn');
+            btns.forEach(btn => btn.disabled = true);
+            
+            const clicked = Array.from(btns).find(b => b.textContent === `[${answer}]`);
+            
+            if (answer === currentQuestion.sound) {
+                clicked.classList.add('correct');
+                score += 10;
+                document.getElementById('score').textContent = score;
+                
+                if (score % 50 === 0) {
+                    level++;
+                    document.getElementById('level').textContent = level;
+                }
+                
+                setTimeout(newRound, 1000);
+            } else {
+                clicked.classList.add('wrong');
+                lives--;
+                document.getElementById('lives').textContent = lives;
+                
+                if (lives === 0) {
+                    setTimeout(() => {
+                        alert(`Игра окончена! Ваш счет: ${score} очков. Достигнут уровень: ${level}`);
+                        score = 0;
+                        lives = 3;
+                        level = 1;
+                        document.getElementById('score').textContent = score;
+                        document.getElementById('lives').textContent = lives;
+                        document.getElementById('level').textContent = level;
+                        newRound();
+                    }, 1000);
+                } else {
+                    setTimeout(() => {
+                        btns.forEach(btn => {
+                            btn.disabled = false;
+                            btn.classList.remove('wrong');
+                        });
+                    }, 1000);
+                }
+            }
+        }
+
+        displayRules();
+        newRound();
+    </script>
+</body>
+</html>
